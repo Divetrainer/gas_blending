@@ -1,4 +1,4 @@
-from stats import (
+from src.stats import (
     contingency_max,
     cost_per_cuft,
     max_operating_depth,
@@ -6,99 +6,25 @@ from stats import (
     total_oxygen,
 )
 
+#move these to json file for input to help with testing/implementation
+size = 80
+max_pressure = 2400
+request = 32
 
-class Tank:
-    def __init__(self, size, max_pressure):
-        self.size = size
-        self.max_pressure = max_pressure
+o2_to_add = total_oxygen(request, max_pressure)
 
-class Bank_Tank(Tank):
-    def __init__(self, size, max_pressure, cost, user_markup):
-        super().__init__(size, max_pressure)
-        self.__cost = cost
-        self.__user_markup = user_markup
-
-    def generate_user_markup(self, user_markup):
-        # create a way to have a static markup or allow it to be changed
-        if user_markup != 1.5:
-            return user_markup
-        else:
-            return 1.5
-
-
-    def cost_per_tank(self, cost):
-        # this will take the value of the fill and create a cost per cuft return value
-        pass
-
-class Customer_Tank(Tank):
-    def __init__(self, size, max_pressure):
-        super().__init__(size, max_pressure)
-
-
-
-print()
-print("="*100)
-print("="*37+"Customer Tank Information"+"="*38)
-print("="*100)
-print()
-
-Tank.size = int(input("What size tank are you filling(cuft): "))
-Tank.max_pressure = int(input("What is the max working pressure(psi): "))
-
-print("="*100)
-print()
-print("="*100)
-print()
-
-check = True
-while check == True:
-    print(f"Please make sure that your {Tank.size}cuft {Tank.max_pressure}psi tank is cleaned and properly drained")
-    clean_check = input("Is it drained and cleaned(y/n): ")
-    if clean_check.lower() == "n" or clean_check.lower() == "no":
-        print("Please clean and drain the tank appropriately")
-        print("Do not drain too fast, condensation will build, please drain no faster than 100psi a minute")
-        print("="*100)
-        print("Do not drain too fast, condensation will build, please drain no faster than 100psi a minute")
-        print("="*100)
-        check = True
-    elif clean_check.lower() == "y" or clean_check.lower() == "yes":
-        check = False
-        print("="*100)
-        print("="*100)
-        break
-    else:
-        print("Please input a 'y' or 'yes' if the tank is cleaned or a 'n' or 'no' if it is empty.")
-        print("="*100)
-        print("="*100)
-        check = True
-
-print()
-print()
-request = 0
-while request < 21:
-    request = float(input("What percent Oxygen is requested:"))
-    if request < 21:
-        print("Cannot create a lower than air O2 percentage, at this time. Please input a higher value")
-
-
-
-o2_to_add = total_oxygen(request, Tank.max_pressure)
-
-air_to_add = Tank.max_pressure - o2_to_add
-source_used = total_cuft(o2_to_add, Tank.max_pressure, Tank.size)
+air_to_add = max_pressure - o2_to_add
+source_used = total_cuft(o2_to_add, max_pressure, size)
 
 
 source_cost = cost_per_cuft(120, 50) * source_used ##cost is bulk tank size and price to fill
 customer_total = source_cost * 1.5 ##user markup
 
-source_used = "%.2f" % source_used
-source_cost = "%.2f" % source_cost
-customer_total = "%.2f" % customer_total
+source_used = format(source_used, '.2f')
+source_cost = format(source_cost, '.2f')
+customer_total = format(customer_total, '.2f')
 mod_04 = max_operating_depth(request)
 mod_06 = contingency_max(request)
-
-
-###eventually I would like to be able to print this out to a receipt printer. will have to look into that for next time
 
 
 print()
